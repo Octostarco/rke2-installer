@@ -307,7 +307,7 @@
   post_tasks:
     - name: Install local-path-provisioner
       shell: |
-        {{ rke2_data_path }}/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.31/deploy/local-path-storage.yaml
+        {{ rke2_data_path }}/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.37/deploy/local-path-storage.yaml
       when: rke2_type == 'server' and (use_local_path_provisioner | bool)
 
     - name: Set local-path-provisioner as default storage class

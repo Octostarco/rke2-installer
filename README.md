@@ -30,6 +30,8 @@ Octostar [RKE2](https://docs.rke2.io/) K8s cluster installer with Ansible, based
 
 1. Install Ansible (see [Ansible docs](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html) for more information)
 
+   The RKE2 role also needs the `netaddr` Python package in the environment that runs Ansible: `pip install netaddr` in a venv, or `pipx inject ansible netaddr` if Ansible came from pipx.
+
 2. Add Ansible role:
 
     ```

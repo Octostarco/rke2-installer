@@ -5,8 +5,6 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |-
-    image:
-      tag: "v1.19.1"
     kubeProxyReplacement: true
     k8sServiceHost: {{ rke2_api_ip }}
     k8sServicePort: {{ rke2_apiserver_dest_port }}
@@ -18,5 +16,3 @@ spec:
         enabled: true
       relay:
         enabled: true
-        image:
-          tag: "v1.19.1"
