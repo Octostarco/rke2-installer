@@ -10,6 +10,8 @@ spec:
     k8sServicePort: {{ rke2_apiserver_dest_port }}
     cni:
       chainingMode: "none"
+    operator:
+      replicas: {{ 1 if (single_node | default(false) | bool) else 2 }}
     hubble:
       enabled: true
       ui:

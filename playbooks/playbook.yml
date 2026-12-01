@@ -14,8 +14,8 @@
         + ( [ playbook_dir + '/../manifests/rke2-nvidia.yaml' ] if has_gpu_nodes else [] )
       }}
 
-    rke2_server_node_taints:
-      - 'CriticalAddonsOnly=true:NoExecute'
+    # A single node runs the workloads on the server, so it gets no taint.
+    rke2_server_node_taints: "{{ [] if (single_node | default(false) | bool) else ['CriticalAddonsOnly=true:NoExecute'] }}"
 
     rke2_download_kubeconf: true
     rke2_download_kubeconf_path: "{{ playbook_dir }}/../kubeconfs"
@@ -235,6 +235,12 @@
       register: result
       when: rke2_type == 'agent' and (use_local_path_provisioner | bool) and (not local_path_provisioner.stat.exists) and 'workers' in group_names and (not use_lvm | bool)
 
+    - name: Create simple folder for local path provisioner on a single node
+      ansible.builtin.file:
+        path: /opt/local-path-provisioner
+        state: directory
+      when: (single_node | default(false) | bool) and (use_local_path_provisioner | bool) and (not local_path_provisioner.stat.exists)
+
     - name: Print lvm create information
       ansible.builtin.debug:
         var: result
@@ -258,7 +264,13 @@
         post_reboot_delay: 30
         test_command: uptime
       #when: reboot_required_file.stat.exists and (not rkeconfig_result.stat.exists)
-      when: not rkeconfig_result.stat.exists
+      when: (not rkeconfig_result.stat.exists) and ansible_connection != 'local'
+
+    # A reboot would kill a playbook that runs on the node itself.
+    - name: Stop for a manual reboot when the playbook runs on the node itself
+      ansible.builtin.fail:
+        msg: "A reboot is necessary. Run 'reboot', then run the playbook again."
+      when: (not rkeconfig_result.stat.exists) and ansible_connection == 'local' and reboot_required_file.stat.exists
 
     - name: Check SWAP disabled
       shell: |

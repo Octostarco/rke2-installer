@@ -52,8 +52,29 @@ Octostar [RKE2](https://docs.rke2.io/) K8s cluster installer with Ansible, based
     ./deploy.sh test.ini
     ```
 
+   `deploy.sh` passes all other arguments to `ansible-playbook`, for example `./deploy.sh test.ini -e rke2_version=v1.34.13+rke2r1`.
+
 3. If you have `kubectl` installed on your machine, you can use the kubeconfig file in `kubeconfs/test.yaml` to connect to the cluster. Otherwise, you can use the `kubectl` command from any of the control plane nodes.
 
     ```
     kubectl --kubeconfig kubeconfs/test.yaml get nodes
     ```
+
+## Single node
+
+You can install a cluster of one node, and you can run the playbook on that node itself.
+
+1. In the inventory, set `single_node=true`, set `rke2_api_ip` to the IP address of the node, put the node in `[masters]` and keep `[workers]` empty:
+
+    ```
+    [masters]
+    my-node ansible_connection=local rke2_type=server
+    ```
+
+   Use `ansible_connection=local` only when you run the playbook on the node itself. If you omit it, the playbook connects with SSH as usual.
+
+2. Run `./deploy.sh <env>.ini` as root.
+
+3. With `ansible_connection=local` the playbook does not reboot the node. If the package upgrade needs a reboot, the playbook stops and tells you. Run `reboot`, then run `./deploy.sh <env>.ini` again.
+
+With `single_node=true` the node has no control plane taint, the local-path folder is a plain folder at `/opt/local-path-provisioner` (mount your data disk there before the installation), and the Cilium operator runs one replica.
